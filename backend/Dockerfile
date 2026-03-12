@@ -16,6 +16,9 @@ ENV UV_LINK_MODE=copy
 
 WORKDIR /app/
 
+# Install system dependencies for psycopg2
+RUN apt-get update && apt-get install -y gcc libpq-dev && rm -rf /var/lib/apt/lists/*
+
 # Place executables in the environment at the front of the path
 # Ref: https://docs.astral.sh/uv/guides/integration/docker/#using-the-environment
 ENV PATH="/app/.venv/bin:$PATH"
@@ -33,6 +36,7 @@ COPY ./backend/pyproject.toml ./backend/alembic.ini /app/backend/
 
 COPY ./backend/app /app/backend/app
 
+
 # Sync the project
 # Ref: https://docs.astral.sh/uv/guides/integration/docker/#intermediate-layers
 RUN --mount=type=cache,target=/root/.cache/uv \
@@ -42,4 +46,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 WORKDIR /app/backend/
 
-CMD ["fastapi", "run", "--workers", "4", "app/main.py"]
+#CMD ["fastapi", "run", "--workers", "4", "app/main.py"]
+CMD ["bash", "-c", "bash scripts/prestart.sh && fastapi run --workers 4 app/main.py"]
+#CMD ["bash", "-c", "bash scripts/prestart.sh && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 4"]
+#CMD ["/app/backend/entrypoint.sh"]
